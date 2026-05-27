@@ -1,0 +1,47 @@
+version: '3.8'
+
+services:
+  # Database Service
+  mongo:
+    image: mongo:latest
+    container_name: quiz_mongodb
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    networks:
+      - quiz-network
+
+  # FastAPI Backend Service
+  backend:
+    build: ./backend
+    container_name: quiz_backend
+    ports:
+      - "8000:8000"
+    environment:
+      - MONGODB_URL=mongodb://mongo:27017/quiz_platform
+      - DATABASE_NAME=quiz_platform
+    depends_on:
+      - mongo
+    networks:
+      - quiz-network
+
+  # React Vite Frontend Service
+  frontend:
+    build: .
+    container_name: quiz_frontend
+    ports:
+      - "3000:80"
+    environment:
+      - VITE_API_URL=http://localhost:8000
+    depends_on:
+      - backend
+    networks:
+      - quiz-network
+
+volumes:
+  mongo_data:
+
+networks:
+  quiz-network:
+    driver: bridge
